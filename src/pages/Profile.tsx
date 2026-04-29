@@ -1,24 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Profile } from "../types/Profile";
+import { getMyProfile, patchMyProfile } from "../api/profile";
+import type { ProfileDto } from "../types/ProfileDto";
 
 export default function ProfilePage() {
-  const [profile, setProfile] = useState<Profile>({
-    firstName: "John",
-    lastName: "Doe",
-    patronymic: "",
-    phone: "+123456789",
-  });
+  const [profile, setProfile] = useState<Profile>({} as Profile);
 
   const [editMode, setEditMode] = useState(false);
   const [form, setForm] = useState<Profile>(profile);
+
+  useEffect(() => {
+    getMyProfile().then((data) => {
+      setProfile(data);
+    });
+  }, []);
 
   const handleChange = (field: keyof Profile, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSave = () => {
-    setProfile(form);
-    setEditMode(false);
+    patchMyProfile(form as ProfileDto).then(() => {
+      setProfile(form);
+      setEditMode(false);
+    });
   };
 
   const handleCancel = () => {
@@ -33,10 +38,10 @@ export default function ProfilePage() {
 
         {!editMode ? (
           <>
-            <Field label="First name" value={profile.firstName} />
-            <Field label="Last name" value={profile.lastName} />
+            <Field label="First name" value={profile.firstName || "-"} />
+            <Field label="Last name" value={profile.lastName || "-"} />
             <Field label="Patronymic" value={profile.patronymic || "-"} />
-            <Field label="Phone" value={profile.phone} />
+            <Field label="Phone" value={profile.phone || "-"} />
 
             <button style={button} onClick={() => setEditMode(true)}>
               Edit

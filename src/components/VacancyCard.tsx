@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { VacancyWithId } from "../types/Vacancy";
 import { truncate } from "../utils/truncate";
 
@@ -33,7 +34,7 @@ export default function VacancyCard({ data }: { data: VacancyWithId }) {
           {formatSalary(vacancy.salaryFrom, vacancy.salaryTo)}
         </span>
 
-        <button style={button}>View</button>
+        <Link to={`/site/vacancies/vacancy/${data.id}`}><button style={button}>View</button></Link>
       </div>
     </div>
   );

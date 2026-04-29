@@ -1,18 +1,45 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "../components/AuthLayout";
+import { createRef, useState, type JSX } from "react";
+import { Context } from "../App";
+import React from "react";
+import { observer } from "mobx-react-lite";
 
-export default function Login() {
+function Login(): JSX.Element {
+  const navigate = useNavigate();
+  const { store } = React.useContext(Context);
+
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [errMessage, setErrMessage] = useState('');
+
+    const errorH6Ref = createRef<HTMLHeadingElement>();
+
+
+    const onSignInClick = async () => {
+    try {
+      await store.login(username, password, setErrMessage);
+      navigate("/site/profile");
+    } catch (err) {
+      const error = err as Error;
+      setErrMessage(error.message);
+    }
+  }
   return (
     <AuthLayout>
       <h2>Login</h2>
 
-      <input placeholder="Email" style={input} />
-      <input placeholder="Password" type="password" style={input} />
+      <input placeholder="Username" style={input} value={username} onChange={(e) => setUsername(e.currentTarget.value)} />
+      <input placeholder="Password" type="password" style={input} value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
 
-      <button style={button}>Sign In</button>
+      <h6 ref={errorH6Ref} color="red" hidden={true}>{errMessage}</h6>
+
+      <button style={button} onClick={onSignInClick}>
+        Sign In
+      </button>
 
       <p style={text}>
-        No account? <Link to="/register">Register</Link>
+        No account? <Link to="/site/register">Register</Link>
       </p>
     </AuthLayout>
   );
@@ -43,3 +70,5 @@ const text = {
   marginTop: "16px",
   fontSize: "14px",
 };
+
+export default observer(Login);

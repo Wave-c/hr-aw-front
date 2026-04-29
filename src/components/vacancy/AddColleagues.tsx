@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import type { ProfileSearchDto } from "../../types/ProfileSearchDto";
 import { searchProfiles } from "../../api/profile";
+import { patchVacancyProfilesAddAvailable, patchVacancyProfilesRemoveAvailable } from "../../api/vacancies";
+import type { ProfileDto } from "../../types/ProfileDto";
 
-export default function AddColleagues() {
+export default function AddColleagues({ vacancyId, availableFor }: { vacancyId: string, availableFor: ProfileDto[] }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ProfileSearchDto[]>([]);
-  const [selected, setSelected] = useState<ProfileSearchDto[]>([]);
+  const [selected, setSelected] = useState<ProfileSearchDto[]>(availableFor);
 
   useEffect(() => {
     if (!query) {
@@ -20,12 +22,19 @@ export default function AddColleagues() {
     return () => clearTimeout(t);
   }, [query]);
 
-  const add = (profile: ProfileSearchDto) => {
+  useEffect(() => {
+
+  }, [])
+
+  const add = async (profile: ProfileSearchDto) => {
     if (selected.find((s) => s.id === profile.id)) return;
+    await patchVacancyProfilesAddAvailable(vacancyId, [profile.id]);
     setSelected((prev) => [...prev, profile]);
   };
 
-  const remove = (id: string) => {
+  const remove = async (id: string) => {
+    console.log(selected);
+    await patchVacancyProfilesRemoveAvailable(vacancyId, [id]);
     setSelected((prev) => prev.filter((p) => p.id !== id));
   };
 

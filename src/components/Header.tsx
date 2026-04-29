@@ -1,30 +1,46 @@
-import { Link, useLocation } from "react-router-dom";
+import { useContext } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Context } from "../App";
+import { observer } from "mobx-react-lite";
 
-export default function Header() {
+function Header() {
+  const { store } = useContext(Context);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  console.log(store.isAuth);
 
   return (
     <header style={header}>
       {/* Лого */}
-      <Link to="/" style={logo}>
+      <Link to="/site/" style={logo}>
         wave-hr
       </Link>
 
       {/* Центр — табы */}
       <nav style={nav}>
-        <NavLink to="/vacancies" label="Vacancies" active={pathname === "/vacancies"} />
-        <NavLink to="/profile" label="Profile" active={pathname === "/profile"} />
+        <NavLink to="/site/vacancies" label="Vacancies" active={pathname === "/vacancies"} />
+        <NavLink to="/site/profile" label="Profile" active={pathname === "/profile"} />
       </nav>
 
       {/* Справа — auth */}
-      <div style={actions}>
-        <Link to="/login" style={ghostButton}>
-          Login
-        </Link>
-        <Link to="/register" style={primaryButton}>
-          Register
-        </Link>
-      </div>
+      {(!store.isAuth) && (
+        <div style={actions}>
+          <Link to="/site/login" style={ghostButton}>
+            Login
+          </Link>
+          <Link to="/site/register" style={primaryButton}>
+            Register
+          </Link>
+        </div>
+      )}
+      {(store.isAuth) && (
+        <div style={actions}>
+          <button onClick={() => { store.logout(); navigate("/site/login") }} style={logoutButton}>
+            Logout
+          </button>
+        </div>
+      )}
     </header>
   );
 }
@@ -113,6 +129,11 @@ const ghostButton = {
   border: "1px solid var(--border)",
 };
 
+const logoutButton = {
+  ...ghostButton,
+  color: "black",
+}
+
 const primaryButton = {
   padding: "8px 14px",
   borderRadius: "8px",
@@ -120,3 +141,5 @@ const primaryButton = {
   color: "white",
   background: "var(--primary)",
 };
+
+export default observer(Header);

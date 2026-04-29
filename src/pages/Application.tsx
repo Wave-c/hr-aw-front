@@ -1,26 +1,35 @@
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import type { Application } from "../types/Application";
-import { ApplicationStatus } from "../types/ApplicationStatus";
 import { getPipelinePosition } from "../utils/applicationPipeline";
+import { useEffect, useState } from "react";
+import { apply, getApplicationById, reject } from "../api/applications";
 
 export default function ApplicationPage() {
+  const navigate = useNavigate();
   const { id } = useParams();
+  const [app, setApp] = useState<Application>({} as Application);
+  const [pipeline, setPipeline] = useState({} as ReturnType<typeof getPipelinePosition>);
 
-  // mock (позже заменишь на API)
-  const app: Application = {
-    id: id || "1",
-    firstName: "John",
-    lastName: "Doe",
-    patronymic: "Michael",
-    resumeText:
-      "Experienced frontend developer with 4+ years in React, TypeScript and scalable UI systems...",
-    coverLetter:
-      "I am very interested in this position because I enjoy building scalable frontend systems...",
-    expectedSalary: 3200,
-    status: ApplicationStatus.INTERVIEW_SCHEDULED,
+  useEffect(() => {
+    if (!id) return;
+    getApplicationById(id).then((data) => {
+      setApp(data);
+    });
+  }, [id]);
+
+  useEffect(() => {
+    setPipeline(getPipelinePosition(app.status));
+  }, [app.status]);
+
+  const onRejectClick = async () => {
+    await reject(app.id);
+    navigate(-1);
   };
 
-  const pipeline = getPipelinePosition(app.status);
+  const onApplyClick = async () => {
+    await apply(app.id);
+    navigate(-1);
+  };
 
   return (
     <div style={container}>
@@ -48,7 +57,6 @@ export default function ApplicationPage() {
         <div style={grid}>
           <Info label="Patronymic" value={app.patronymic || "-"} />
           <Info label="Expected salary" value={`${app.expectedSalary ?? "-"} €`} />
-          <Info label="Application ID" value={app.id} />
         </div>
 
         {/* RESUME */}
@@ -63,15 +71,19 @@ export default function ApplicationPage() {
           </Section>
         )}
 
-        <div style={actions}>
-        <button onClick={() => console.log("APPLY CLICK")} style={applyBtn}>
-            Apply
-        </button>
+        {app.status !== "REJECTED" && app.status !== "OFFERED" && (
+          <div style={actions}>
+            <button onClick={onApplyClick} style={applyBtn}>
+                Apply
+            </button>
 
-        <button onClick={() => console.log("REJECT CLICK")} style={rejectBtn}>
-            Reject
-        </button>
-      </div>
+            <button onClick={onRejectClick} style={rejectBtn}>
+                Reject
+            </button>
+          </div>
+        )}
+
+
       </div>
     </div>
   );
@@ -118,7 +130,7 @@ function Stage({
         ...(faded ? fadedStage : {}),
       }}
     >
-      {label.replaceAll("_", " ")}
+      {label?.replaceAll("_", " ")}
     </div>
   );
 }

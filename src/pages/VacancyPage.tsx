@@ -1,10 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Overview from "../components/vacancy/Overview";
 import Applications from "../components/vacancy/Applications";
 import AddColleagues from "../components/vacancy/AddColleagues";
+import { useParams } from "react-router-dom";
+import { getRecommendetApplications } from "../services/application-service";
+import type { Application } from "../types/Application";
+import type { ProfileDto } from "../types/ProfileDto";
+import { getAvailableForByVacancyId } from "../services/profile-service";
 
 export default function VacancyPage() {
+  const { id } = useParams<string>();
   const [tab, setTab] = useState<"overview" | "applications" | "colleagues">("overview");
+
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [availableFor, setAvailableFor] = useState<ProfileDto[]>([]);
+
+  useEffect(() => {
+      if (!id) return;
+
+      getRecommendetApplications(id).then((data) => {
+        setApplications(data);
+      });
+
+      getAvailableForByVacancyId(id).then((data) => {
+        setAvailableFor(data);
+      });
+    }, [id]);
 
   return (
     <div style={container}>
@@ -20,8 +41,8 @@ export default function VacancyPage() {
       {/* Content */}
       <div style={{ marginTop: "20px" }}>
         {tab === "overview" && <Overview />}
-        {tab === "applications" && <Applications />}
-        {tab === "colleagues" && <AddColleagues />}
+        {tab === "applications" && <Applications applications={applications} />}
+        {tab === "colleagues" && <AddColleagues vacancyId={ id! } availableFor={availableFor}/>}
       </div>
     </div>
   );

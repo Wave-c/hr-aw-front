@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { Application } from "../../types/Application";
 import { getPipelinePosition } from "../../utils/applicationPipeline";
 
@@ -5,6 +6,7 @@ export default function ApplicationCard({ app }: { app: Application }) {
   const { prev, current, next, isRejected } = getPipelinePosition(app.status);
 
   return (
+    <Link to={`/site/applications/${app.id}`} style={{ textDecoration: "none", color: "inherit" }}>
     <div style={card}>
       {/* Левая часть */}
       <div>
@@ -34,6 +36,7 @@ export default function ApplicationCard({ app }: { app: Application }) {
         )}
       </div>
     </div>
+    </Link>
   );
 }
 

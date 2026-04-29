@@ -1,24 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Vacancy } from "../../types/Vacancy";
+import { getVacancyById, patchVacancy } from "../../api/vacancies";
+import { useParams } from "react-router-dom";
 
-export default function Overview() {
-  const [vacancy, setVacancy] = useState<Vacancy>({
-    title: "Frontend Developer",
-    description: "We are looking for a React developer...",
-    formats: ["Remote", "Full-time"],
-    tags: ["react", "typescript"],
-    salaryFrom: 2000,
-    salaryTo: 3500,
-  });
+export default function Overview() { //TODO:: add delete vacancy button
+  const [vacancy, setVacancy] = useState<Vacancy>({} as Vacancy);
+
+  const { id } = useParams<string>();
 
   const [edit, setEdit] = useState(false);
   const [form, setForm] = useState(vacancy);
+
+  const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+      getVacancyById(id).then((data) => {
+        setVacancy(data);
+        setLoading(false);
+      });
+    }, []);
+
+    useEffect(() => {
+      setForm(vacancy);
+    }, [vacancy]);
+
+    if (loading) {
+      return <div>Loading...</div>;
+    }
 
   const change = (field: keyof Vacancy, value: any) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  const save = () => {
+  const save = async () => {
+    patchVacancy(id!, form);
     setVacancy(form);
     setEdit(false);
   };
